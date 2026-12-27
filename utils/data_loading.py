@@ -55,6 +55,14 @@ class BasicDataset(Dataset):
                 total=len(self.ids)
             ))
 
+        # Each row represents one label, either a scalar or a vector of channel values.
+        for name, values in zip(self.ids, unique):
+            if values.shape[1:] != unique[0].shape[1:]:
+                raise ValueError(
+                    f'Inconsistent mask channels for {self.ids[0]}{mask_suffix} and {name}{mask_suffix}. '
+                    'Use the same mask format for all samples (e.g. all grayscale or all RGB).'
+                )
+
         self.mask_values = list(sorted(np.unique(np.concatenate(unique), axis=0).tolist()))
         logging.info(f'Unique mask values: {self.mask_values}')
 
